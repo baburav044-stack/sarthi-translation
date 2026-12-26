@@ -21,7 +21,23 @@ js = """async () => {
     const isOdd = (idx + 1) % 2 === 1;
     const pad = isOdd ? '5mm 5mm 5mm 10mm' : '5mm 10mm 5mm 5mm';
     const brk = idx === pages.length - 1 ? 'auto' : 'always';
-    p.style.cssText = 'width:210mm!important;min-height:296mm!important;padding:' + pad + '!important;margin:0!important;position:relative!important;box-sizing:border-box!important;page-break-after:' + brk + '!important;break-after:' + (brk === 'auto' ? 'auto' : 'page') + '!important;';
+    p.style.cssText = 'width:210mm!important;height:296.5mm!important;padding:' + pad + '!important;margin:0!important;overflow:hidden!important;position:relative!important;box-sizing:border-box!important;page-break-after:' + brk + '!important;break-after:' + (brk === 'auto' ? 'auto' : 'page') + '!important;';
+    const cs = getComputedStyle(p);
+    const maxW = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const maxH = p.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 10;
+    const inner = document.createElement('div');
+    inner.style.cssText = 'width:100%;transform-origin:top left;';
+    while (p.firstChild) inner.appendChild(p.firstChild);
+    p.appendChild(inner);
+    let z = 1.0;
+    const contentW = inner.scrollWidth;
+    const contentH = inner.scrollHeight;
+    if (contentW > maxW) z = Math.min(z, maxW / contentW);
+    if (contentH > maxH) z = Math.min(z, maxH / contentH);
+    z = Math.max(0.55, +z.toFixed(3));
+    if (z < 1.0) {
+      inner.style.transform = 'scale(' + z + ')';
+    }
     const pn = document.createElement('div');
     pn.className = 'pg-num';
     pn.textContent = String(idx + 1);
@@ -34,8 +50,8 @@ with sync_playwright() as pw:
     b = pw.chromium.launch()
     p = b.new_page(viewport={"width": 794, "height": 1123})
     p.goto("file://" + os.path.abspath("society_print.html"), wait_until="load", timeout=120000)
-    p.wait_for_timeout(1500)
+    p.wait_for_timeout(2000)
     count = p.evaluate(js)
     p.pdf(path="Sarrthi_Society_10pt_15mm.pdf", width="210mm", height="297mm", margin={"top":"0mm","right":"0mm","bottom":"0mm","left":"0mm"}, print_background=True, prefer_css_page_size=True)
     b.close()
-print("TOTAL PAGES:", count)
+print("EXACT PAGES:", count)
