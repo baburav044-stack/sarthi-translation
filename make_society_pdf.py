@@ -36,7 +36,7 @@ js = """async () => {
     if (cw > maxW) z = Math.min(z, maxW / cw);
     if (ch > maxH) z = Math.min(z, maxH / ch);
     z = Math.max(0.45, +z.toFixed(3));
-    if (z < 1.0) inner.style.transform = 'scale(' + z + ')';
+    if (z < 1.0) { inner.style.width = (100 / z).toFixed(2) + '%'; inner.style.transform = 'scale(' + z + ')'; }
     const pn = document.createElement('div');
     pn.className = 'pg-num';
     pn.textContent = String(idx + 1);
