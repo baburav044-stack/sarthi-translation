@@ -21,7 +21,7 @@ js = """async () => {
     const isOdd = (idx + 1) % 2 === 1;
     const pad = isOdd ? '5mm 5mm 5mm 10mm' : '5mm 10mm 5mm 5mm';
     const brk = idx === pages.length - 1 ? 'auto' : 'always';
-    p.style.cssText = 'width:210mm!important;height:296.5mm!important;padding:' + pad + '!important;margin:0!important;overflow:hidden!important;position:relative!important;box-sizing:border-box!important;page-break-after:' + brk + '!important;break-after:' + (brk === 'auto' ? 'auto' : 'page') + '!important;';
+    p.style.cssText = 'width:210mm!important;height:296mm!important;max-height:296mm!important;padding:' + pad + '!important;margin:0!important;overflow:hidden!important;position:relative!important;box-sizing:border-box!important;page-break-after:' + brk + '!important;break-after:' + (brk === 'auto' ? 'auto' : 'page') + '!important;';
     const cs = getComputedStyle(p);
     const maxW = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const maxH = p.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 10;
@@ -34,8 +34,8 @@ js = """async () => {
     const contentH = inner.scrollHeight;
     if (contentW > maxW) z = Math.min(z, maxW / contentW);
     if (contentH > maxH) z = Math.min(z, maxH / contentH);
-    z = Math.max(0.55, +z.toFixed(3));
-    if (z < 1.0) {
+    z = Math.max(0.45, +z.toFixed(3));
+    if (z < 1.0) { inner.style.height = (100/z).toFixed(1) + "%";
       inner.style.transform = 'scale(' + z + ')';
     }
     const pn = document.createElement('div');
