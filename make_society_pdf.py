@@ -27,16 +27,14 @@ js = """async () => {
     const maxW = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     const maxH = p.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 10;
     const inner = document.createElement('div');
-    inner.style.cssText = 'width:100%;transform-origin:top left;';
+    inner.style.cssText = 'width:100%;';
     while (p.firstChild) inner.appendChild(p.firstChild);
     p.appendChild(inner);
     let z = 1.0;
-    const cw = inner.scrollWidth;
-    const ch = inner.scrollHeight;
-    if (cw > maxW) z = Math.min(z, maxW / cw);
-    if (ch > maxH) z = Math.min(z, maxH / ch);
-    z = Math.max(0.45, +z.toFixed(3));
-    if (z < 1.0) { inner.style.width = (100 / z).toFixed(2) + '%'; inner.style.transform = 'scale(' + z + ')'; }
+    if (inner.scrollHeight > maxH) z = Math.min(z, maxH / inner.scrollHeight);
+    if (inner.scrollWidth > maxW) z = Math.min(z, maxW / inner.scrollWidth);
+    z = Math.max(0.50, +z.toFixed(3));
+    if (z < 1.0) inner.style.zoom = String(z);
     const pn = document.createElement('div');
     pn.className = 'pg-num';
     pn.textContent = String(idx + 1);
